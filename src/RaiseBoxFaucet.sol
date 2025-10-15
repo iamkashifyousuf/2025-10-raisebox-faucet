@@ -22,7 +22,7 @@ contract RaiseBoxFaucet is ERC20, Ownable {
     uint256 public faucetDrip;
 
     // minted on deploy via constructor
-    uint256 public constant INITIAL_SUPPLY = 1000000000 * 10 ** 18;
+    uint256 public constant INITIAL_SUPPLY = 1_000_000_000 * 10 ** 18;
 
     uint256 public lastDripDay;
 
@@ -112,6 +112,7 @@ contract RaiseBoxFaucet is ERC20, Ownable {
         }
 
         if (balanceOf(address(to)) > 1000 * 10 ** 18) {
+            // auditi - Low - Magic Numbers 
             revert RaiseBoxFaucet_FaucetNotOutOfTokens();
         }
 
@@ -131,6 +132,7 @@ contract RaiseBoxFaucet is ERC20, Ownable {
         // ensures owner has a balance before _burn (owner only function) can be called successfully
         _transfer(address(this), msg.sender, balanceOf(address(this)));
 
+        // auditi - High transferring complete balance from addresss(this) to msg.sender, causing disruption of functionalities.
         _burn(msg.sender, amountToBurn);
     }
 
@@ -188,10 +190,19 @@ contract RaiseBoxFaucet is ERC20, Ownable {
             if (currentDay > lastDripDay) {
                 lastDripDay = currentDay;
                 dailyDrips = 0;
-                // dailyClaimCount = 0;
+                // dailyClaimCount = 0;faucetDrip
             }
 
-            if (dailyDrips + sepEthAmountToDrip <= dailySepEthCap && address(this).balance >= sepEthAmountToDrip) {
+            // Conditions
+            // ClaimCoolDown
+            // Not equal to Owner
+            // Check faucet balance (not native eth balance)
+            // dailyClaimLimit
+            // Check firstclaimer
+            // Check driping day
+            // Check dailySepEthCap
+
+            if (dailyDrips /**0*/ + sepEthAmountToDrip /**0.001*/ <= dailySepEthCap /**0.005*/ && address(this).balance >= sepEthAmountToDrip) {
                 hasClaimedEth[faucetClaimer] = true;
                 dailyDrips += sepEthAmountToDrip;
 
@@ -210,6 +221,7 @@ contract RaiseBoxFaucet is ERC20, Ownable {
             }
         } else {
             dailyDrips = 0;
+            /// q - check sepEthDripsPaused is true or false
         }
 
         /**
@@ -229,6 +241,7 @@ contract RaiseBoxFaucet is ERC20, Ownable {
 
         // Interactions
         _transfer(address(this), faucetClaimer, faucetDrip);
+        // q - why they are calling _transfer?
 
         emit Claimed(msg.sender, faucetDrip);
     }
